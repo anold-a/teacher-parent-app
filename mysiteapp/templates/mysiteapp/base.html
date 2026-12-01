@@ -1,36 +1,57 @@
+{% load static %}
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    {% load static %}
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{% block title %}Parent-Teacher Communication{% endblock %}</title>
+    <title>{% block title %}SchoolLink{% endblock %}</title>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/4.5.2/css/bootstrap.min.css">
-    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
     <link rel="stylesheet" href="{% static 'css/styles.css' %}">
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>Parent-Teacher Communication App</h1>
-            <nav>
-                <ul class="nav">
-                    <li class="nav-item"><a class="nav-link" href="{% url 'login' %}">Login</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'register_user' %}">Register as a parent</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'messages' %}">Messages</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'progress_updates' %}">Progress Updates</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'meetings' %}">Meetings</a></li>
-                    <li class="nav-item"><a class="nav-link" href="{% url 'index' %}">Logout</a></li>
-                </ul>
-            </nav>
-        </header>
-        <main>
-            {% block content %}{% endblock %}
+    <header class="topbar">
+        <a class="brand" href="{% url 'index' %}">
+             Elimu Hub
+        </a>
+
+        <nav class="links">
+            {% if user.is_authenticated %}
+                {% with page=request.resolver_match.url_name %}
+                    <a href="{% url 'messages' %}" class="{% if page == 'messages' %}active{% endif %}">Messages</a>
+                    <a href="{% url 'progress_updates' %}" class="{% if page == 'progress_updates' %}active{% endif %}">Progress Updates</a>
+                    <a href="{% url 'meetings' %}" class="{% if page == 'meetings' %}active{% endif %}">Meetings</a>
+                {% endwith %}
+            {% else %}
+                <a href="{% url 'index' %}#features">Features</a>
+                <a href="{% url 'index' %}#how-it-works">How it works</a>
+                <a href="{% url 'index' %}#about">About</a>
+                <a href="{% url 'index' %}#contact">Contact</a>
+                
+            {% endif %}
+        </nav>
+
+        <div class="actions">
+            {% if user.is_authenticated %}
+                <a class="btn-signup" href="{% url 'index' %}">Logout</a>
+            {% else %}
+                <a class="btn-signup" href="{% url 'register_user' %}">Sign up</a>
+            {% endif %}
+            <a class="avatar" href="{% url 'login' %}" aria-label="Account">
+                <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4 0-8 2-8 5v1h16v-1c0-3-4-5-8-5z"/></svg>
+            </a>
+        </div>
+    </header>
+
+    <main class="container">
+        {% if greeting %}
             <h1>{{ greeting }}, {{ user_name }}!</h1>
-        </main>
-        <footer>
-            <p>&copy; 2024 Parent-Teacher Communication App</p>
-        </footer>
-    </div>
+        {% endif %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="container">
+        <p>&copy; {% now "Y" %} SchoolLink</p>
+    </footer>
 </body>
 </html>
