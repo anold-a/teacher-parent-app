@@ -27,7 +27,7 @@ class AdminUserCreationForm(UserCreationForm):
 class MessageForm(forms.ModelForm):
     class Meta:
         model = Message
-        #make sure the reply i see it in my django admin side
+        
         fields = ['receiver', 'content']  
         widgets = {
             'content': forms.Textarea(attrs={'placeholder': 'Type your message here...', 'rows': 4}),
@@ -46,7 +46,7 @@ class ProgressUpdateForm(forms.ModelForm):
 class MeetingForm(forms.ModelForm):
     class Meta:
         model = Meeting
-        fields = ['parent', 'meeting_date', 'agenda']  # Specify fields for the meeting form
+        fields = ['parent', 'meeting_date', 'agenda'] 
         widgets = {
             'agenda': forms.Textarea(attrs={'placeholder': 'Enter agenda for the meeting...', 'rows': 4}),
         }
