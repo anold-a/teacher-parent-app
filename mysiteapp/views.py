@@ -39,14 +39,30 @@ def register_user(request):
     
     return render(request, 'mysiteapp/register_user.html', {'form': form})
 
-
 def base(request):
-    greeting = get_greeting()
-    context = {
-        'greeting': greeting,
-        'user_name': request.user.username, 
+    hero = {
+        
+        'headline_start': 'Stay close to your',
+        'headline_highlight': "child's learning",
+        'headline_end': ', every step of the way.',
+        'subtext': 'Message teachers, follow progress updates and book meetings, all from one simple dashboard.',
+        'secondary_cta': {'label': 'See how it works', 'url_name': 'register_user'},
+        'points': ['Direct messages', 'Progress updates', 'Meeting scheduling'],
+        'progress_card': { 'title': 'New progress update', 'text': 'Maths: improving'},
+        'meeting_card': {'title': 'Parent-teacher meeting', 'time': 'Thu 3:00 PM'},
+        'stats': [
+            {'value': '500+', 'label': 'parents'},
+            {'value': '40+', 'label': 'teachers'},
+            {'value': '24/7', 'label': 'messaging'},
+        ],
     }
-    return render(request, 'mysiteapp/base.html',context)
+
+    context = {'hero': hero}
+    if request.user.is_authenticated:
+        context['greeting'] = get_greeting()
+        context['user_name'] = request.user.username
+
+    return render(request, 'mysiteapp/home.html', context)
 
 @user_passes_test(is_parent)
 @login_required

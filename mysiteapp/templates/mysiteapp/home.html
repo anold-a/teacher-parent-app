@@ -1,0 +1,33 @@
+{% extends 'mysiteapp/base.html' %}
+{% block content %}
+<section class="hero">
+    <div class="hero-panel">
+       
+        <h1>{{ hero.headline_start }} <span class="hl">{{ hero.headline_highlight }}</span>{{ hero.headline_end }}</h1>
+        <p>{{ hero.subtext }}</p>
+        <div class="hero-buttons">
+            
+            <a class="btn-outline" href="{% url hero.secondary_cta.url_name %}">{{ hero.secondary_cta.label }}</a>
+        </div>
+        <ul class="hero-points">
+            {% for point in hero.points %}<li> {{ point }}</li>{% endfor %}
+        </ul>
+    </div>
+
+    <div class="hero-photo">
+        <div class="float-card top">
+            
+            <small>{{ hero.progress_card.title }}</small>
+            <strong>{{ hero.progress_card.text }}</strong>
+        </div>
+        <div class="float-card bottom">
+            <strong>{{ hero.meeting_card.title }}</strong>
+            <small>{{ hero.meeting_card.time }}</small>
+        </div>
+    </div>
+
+    <div class="hero-stats">
+        {% for s in hero.stats %}<span><b>{{ s.value }}</b> {{ s.label }}</span>{% endfor %}
+    </div>
+</section>
+{% endblock %}
