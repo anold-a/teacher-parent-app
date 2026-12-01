@@ -39,7 +39,7 @@ def register_user(request):
     
     return render(request, 'mysiteapp/register_user.html', {'form': form})
 
-@login_required
+
 def base(request):
     greeting = get_greeting()
     context = {
@@ -71,7 +71,7 @@ def messages_view(request):
           'form': form,
           'users_list': users})
 
-# Progress updates view - protected
+
 @login_required
 def progress_updates_view(request):
     if request.method == 'POST':
