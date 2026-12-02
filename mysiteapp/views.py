@@ -68,6 +68,9 @@ def base(request):
 
 def get_landing_sections():
     return {
+        'features_header': {
+    'label': 'Features',
+},
         
       'feature_split': {
    
