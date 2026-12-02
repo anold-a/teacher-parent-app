@@ -1,4 +1,5 @@
 {% extends 'mysiteapp/base.html' %}
+{% load static %}
 {% block content %}
 <section class="hero">
     <div class="hero-panel">
@@ -28,6 +29,51 @@
 
     <div class="hero-stats">
         {% for s in hero.stats %}<span><b>{{ s.value }}</b> {{ s.label }}</span>{% endfor %}
+    </div>
+</section>
+
+<section id="features" class="features">
+    <span class="heading">{{ features_header.label }}</span>
+    
+</section>
+
+
+<section class="split">
+    <div class="split-inner">
+        <div class="split-media">
+            <img src="{% static feature_split.image %}" alt="">
+        </div>
+        <div class="split-copy">
+            <span class="badge-tag">{{ feature_split.icon }} {{ feature_split.badge }}</span>
+            <h3>{{ feature_split.title }}</h3>
+            <h4>{{ feature_split.subtitle }}</h4>
+            <p>{{ feature_split.text }}</p>
+            <div class="split-actions">
+                <a class="text-link" href="{{ feature_split.link.href }}">{{ feature_split.link.label }} →</a>
+                <a class="btn-dark" href="{{ feature_split.button.href }}">{{ feature_split.button.label }}</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+
+</section>
+<section class="cards-band">
+    
+    <div class="feature-grid">
+        {% for f in feature_cards %}
+        <article class="feature-card">
+            <div class="feature-media">
+                <img src="{% static f.image %}" alt="">
+          <span class="badge-tag">{{ f.badge }}</span>
+            </div>
+            <div class="feature-body">
+                <h3>{{ f.title }}</h3>
+                <p>{{ f.text }}</p>
+                <a class="btn-dark" href="{{ f.href }}">{{ f.button }}</a>
+            </div>
+        </article>
+        {% endfor %}
     </div>
 </section>
 {% endblock %}
