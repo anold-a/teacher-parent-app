@@ -3,6 +3,7 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required,user_passes_test
+from django.urls import reverse
 from .models import Message, ProgressUpdate, Meeting
 from .forms import MessageForm, ProgressUpdateForm, MeetingForm,AdminUserCreationForm
 from django.contrib import messages
@@ -57,12 +58,46 @@ def base(request):
         ],
     }
 
-    context = {'hero': hero}
+    context = {'hero': hero,**get_landing_sections()}
     if request.user.is_authenticated:
         context['greeting'] = get_greeting()
         context['user_name'] = request.user.username
 
     return render(request, 'mysiteapp/home.html', context)
+
+
+def get_landing_sections():
+    return {
+        'features_header': {
+    'label': 'Features',
+},
+        
+      'feature_split': {
+   
+    'badge': 'Direct 1:1',
+    'image': '/images/direct-communication.png',
+    'title': 'Talk to teachers without the phone tag.',
+    'subtitle': 'Want to stay close to your child’s learning?',
+    'text': 'Message teachers or parents directly, any time. Every conversation stays in one place, so nothing gets lost in notebooks or missed calls.',
+    'link': {'label': 'See all features', 'href': '#features'},
+    'button': {'label': 'Open messages', 'href': reverse('messages')},
+},
+'feature_cards': [
+    {'badge': 'Term by term', 'image': 'images/progress.png',
+     'title': 'Progress Updates',
+     'text': 'See how each student is doing in every subject, term by term, and follow improvement over time.',
+     'button': 'View progress', 'href': reverse('progress_updates')},
+    { 'badge': 'Easy booking', 'image': 'images/meeting.png',
+     'title': 'Meetings',
+     'text': 'Book and manage parent-teacher meetings in a few taps, with no back-and-forth to find a time.',
+     'button': 'Book a meeting', 'href': reverse('meetings')},
+    { 'badge': 'From the school', 'image': '/images/announcement.png',
+     'title': 'School Announcements',
+     'text': 'Get news, events and reminders in one feed, so every parent hears the same thing at the same time.',
+     'button': 'Learn more', 'href': '#about'},
+],
+      
+    }
 
 @user_passes_test(is_parent)
 @login_required
