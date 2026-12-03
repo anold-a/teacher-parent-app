@@ -58,7 +58,7 @@ def base(request):
         ],
     }
 
-    context = {'hero': hero,**get_landing_sections(),**get_how_it_works_section()}
+    context = {'hero': hero, **get_landing_sections(), **get_audience_section(), **get_how_it_works_section()}
     if request.user.is_authenticated:
         context['greeting'] = get_greeting()
         context['user_name'] = request.user.username
@@ -70,6 +70,8 @@ def get_landing_sections():
     return {
         'features_header': {
     'label': 'Features',
+    'title': 'Everything parents and teachers need, in one place',
+'subtext': 'Stay informed, stay connected and never miss what matters at school.',
 },
         
       'feature_split': {
@@ -99,12 +101,13 @@ def get_landing_sections():
       
     }
 
+
 def get_how_it_works_section():
     return {
         'how': {
             'title': 'How Elimu Hub works',
             'intro': 'From the first login to the first meeting booked, parents and teachers are connected in a few simple steps. The school sets everything up, so you only need your phone.',
-            'image': '/images/works.png',
+            'image': 'images/works.png',
             'image_alt': 'Parents and teachers reading messages on their phones at a school',
             'subheading': 'Here’s what that looks like:',
             'steps': [
@@ -119,6 +122,39 @@ def get_how_it_works_section():
                 {
                     'title': 'Message, check progress and book meetings',
                     'text': 'Talk to teachers directly, see progress term by term and book parent-teacher meetings in a few taps.',
+                },
+            ],
+        }
+    }
+
+
+def get_audience_section():
+    return {
+        'audience': {
+            'label': 'Who it’s for',
+            'title': 'Built for everyone around the child',
+            'subtext': 'Each role gets exactly what it needs, in one place.',
+            'roles': [
+                {
+                    'icon': 'parents',
+                    'title': 'Parents',
+                    'promise': 'Follow your child’s progress and talk to teachers without the phone tag.',
+                    'benefits': ['Message teachers directly', 'See progress term by term', 'Book meetings in a few taps'],
+                    'link': {'label': 'Log in as a parent', 'href': reverse('login')},
+                },
+                {
+                    'icon': 'teachers',
+                    'title': 'Teachers',
+                    'promise': 'Post updates and schedule meetings in one place.',
+                    'benefits': ['Share progress updates with parents', 'Schedule parent-teacher meetings', 'Reply to messages from one inbox'],
+                    'link': {'label': 'Log in as a teacher', 'href': reverse('login')},
+                },
+                {
+                    'icon': 'admin',
+                    'title': 'School admin',
+                    'promise': 'Manage accounts and keep everyone connected.',
+                    'benefits': ['Create accounts for teachers and parents', 'Keep communication in one place', 'Share announcements with the whole school'],
+                    'link': {'label': 'Contact us', 'href': '#contact'},
                 },
             ],
         }

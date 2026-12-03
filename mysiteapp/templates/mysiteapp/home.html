@@ -34,6 +34,8 @@
 
 <section id="features" class="features">
     <span class="heading">{{ features_header.label }}</span>
+    <h2>{{ features_header.title }}</h2>
+    <p class="features-sub">{{ features_header.subtext }}</p>
     
 </section>
 
@@ -76,6 +78,34 @@
         {% endfor %}
     </div>
 </section>
+<section id="audience" class="audience">
+    <span class="aud-label">{{ audience.label }}</span>
+    <h2>{{ audience.title }}</h2>
+    <p class="aud-sub">{{ audience.subtext }}</p>
+
+    <div class="aud-columns">
+        {% for r in audience.roles %}
+        <div class="aud-col">
+            <svg class="aud-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                {% if r.icon == 'parents' %}
+                    <circle cx="8" cy="7" r="3"/><path d="M2 20v-3a5 5 0 0 1 10 0v3"/><circle cx="17" cy="9" r="2.5"/><path d="M14.5 20v-2.5a3.5 3.5 0 0 1 7 0V20"/>
+                {% elif r.icon == 'teachers' %}
+                    <path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/>
+                {% else %}
+                    <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>
+                {% endif %}
+            </svg>
+            <h3>{{ r.title }}</h3>
+            <p class="aud-promise">{{ r.promise }}</p>
+            <ul class="aud-list">
+                {% for b in r.benefits %}<li>{{ b }}</li>{% endfor %}
+            </ul>
+            <a class="aud-link" href="{{ r.link.href }}">{{ r.link.label }} →</a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
 <section id="how-it-works" class="how">
     <div class="how-inner">
         <h2>{{ how.title }}</h2>
