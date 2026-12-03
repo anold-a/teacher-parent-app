@@ -76,4 +76,21 @@
         {% endfor %}
     </div>
 </section>
+<section id="how-it-works" class="how">
+    <div class="how-inner">
+        <h2>{{ how.title }}</h2>
+        <p class="how-intro">{{ how.intro }}</p>
+        <img class="how-photo" src="{% static how.image %}" alt="{{ how.image_alt }}">
+        <h3 class="how-sub">{{ how.subheading }}</h3>
+
+        <div class="how-steps">
+            {% for s in how.steps %}
+            <details class="how-step" name="how-steps"{% if forloop.first %} open{% endif %}>
+                <summary>{{ s.title }}</summary>
+                <p>{{ s.text }}</p>
+            </details>
+            {% endfor %}
+        </div>
+    </div>
+</section>
 {% endblock %}

@@ -570,3 +570,101 @@ main.container {
     .features h2,
     .split-copy h3 { font-size: 2rem; }
 }
+
+
+.how {
+    padding: 70px 2px 80px;
+    max-width: 1200px;
+    background: var(--bg);
+    font-family: var(--font-body);
+}
+
+.how-inner {
+    max-width: 800px;
+    margin: 0 auto;
+    text-align: left;
+}
+
+.how h2 {
+    margin: 0 0 14px;
+    color: var(--primary);
+    font-size: 2.8rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.how-intro {
+    margin: 0 0 28px;
+    color: #475569;
+    font-size: 1.05rem;
+    line-height: 1.7;
+}
+
+.how-photo {
+    display: block;
+    width: 100%;
+    aspect-ratio: 16 / 7;
+    object-fit: cover;
+    background: linear-gradient(135deg, var(--primary), var(--dark));
+}
+
+.how-sub {
+    margin: 32px 0 12px;
+    color: var(--primary);
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+.how-step summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 12px;
+    cursor: pointer;
+    list-style: none;
+    color: #334155;
+    font-family: var(--font-head);
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.how-step summary::-webkit-details-marker { display: none; }
+
+/* round plus icon, becomes a minus when the step is open */
+.how-step summary::before {
+    content: "+";
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--primary);
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.how-step[open] summary::before { content: "−"; }
+
+.how-step summary:hover { color: #0d9488; }
+
+.how-step summary:focus-visible {
+    outline: 1px dotted var(--dark);
+    outline-offset: 2px;
+}
+
+.how-step p {
+    margin: 0;
+    padding: 0 12px 20px 50px;
+    color: #475569;
+    line-height: 1.7;
+}
+
+@media (max-width: 800px) {
+    .how { padding: 48px 20px 56px; }
+    .how h2 { font-size: 2rem; }
+    .how-photo { aspect-ratio: 4 / 3; }
+}

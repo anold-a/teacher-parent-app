@@ -58,7 +58,7 @@ def base(request):
         ],
     }
 
-    context = {'hero': hero,**get_landing_sections()}
+    context = {'hero': hero,**get_landing_sections(),**get_how_it_works_section()}
     if request.user.is_authenticated:
         context['greeting'] = get_greeting()
         context['user_name'] = request.user.username
@@ -97,6 +97,31 @@ def get_landing_sections():
      'button': 'Learn more', 'href': '#about'},
 ],
       
+    }
+
+def get_how_it_works_section():
+    return {
+        'how': {
+            'title': 'How Elimu Hub works',
+            'intro': 'From the first login to the first meeting booked, parents and teachers are connected in a few simple steps. The school sets everything up, so you only need your phone.',
+            'image': '/images/works.png',
+            'image_alt': 'Parents and teachers reading messages on their phones at a school',
+            'subheading': 'Here’s what that looks like:',
+            'steps': [
+                {
+                    'title': 'The school creates your account',
+                    'text': 'Your school’s admin sets up your account and gives you a username and password. There is nothing to sign up for.',
+                },
+                {
+                    'title': 'Log in and find your child’s teachers',
+                    'text': 'Log in on any phone or computer. Your child’s teachers and your messages are ready as soon as you arrive.',
+                },
+                {
+                    'title': 'Message, check progress and book meetings',
+                    'text': 'Talk to teachers directly, see progress term by term and book parent-teacher meetings in a few taps.',
+                },
+            ],
+        }
     }
 
 @user_passes_test(is_parent)
