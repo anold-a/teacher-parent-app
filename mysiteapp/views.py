@@ -58,7 +58,9 @@ def base(request):
         ],
     }
 
-    context = {'hero': hero,**get_landing_sections()}
+    context = {'hero': hero}
+    for section in (get_landing_sections,get_faq_section):
+     context.update(section())
     if request.user.is_authenticated:
         context['greeting'] = get_greeting()
         context['user_name'] = request.user.username
@@ -97,6 +99,40 @@ def get_landing_sections():
      'button': 'Learn more', 'href': '#about'},
 ],
       
+    }
+
+def get_faq_section():
+    return {
+        'faq': {
+            'title': 'Questions parents ask',
+            'subheading': 'Quick answers about using Elimu Hub',
+            'items': [
+                {
+                    'question': 'How do I get an account?',
+                    'answer': 'Your school’s admin creates your account and gives you a username and password. There is nothing to sign up for.',
+                },
+                {
+                    'question': 'Does it work on a phone?',
+                    'answer': 'Yes. Elimu Hub works in the browser on any phone, tablet or computer, with no app to install.',
+                },
+                {
+                    'question': 'Who can see my messages?',
+                    'answer': 'Only people with an account created by the school can log in, and messages are shown only to the people they are sent to and from.',
+                },
+                {
+                    'question': 'Can I talk to my child’s teachers directly?',
+                    'answer': 'Yes. Send a message to any teacher from your inbox and they reply in the same place.',
+                },
+                {
+                    'question': 'What if I forget my password?',
+                    'answer': 'Ask your school’s admin to reset it for you.',
+                },
+            ],
+            'image': 'images/faq.jpg',
+            'image_alt': 'A parent and a teacher smiling together at a school',
+            'cta_title': 'Still have questions?',
+            'cta': {'label': 'Contact us', 'href': '#contact'},
+        }
     }
 
 @user_passes_test(is_parent)
