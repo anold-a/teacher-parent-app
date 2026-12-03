@@ -135,7 +135,7 @@ main.container {
     display: grid;
     grid-template-columns: 1fr 1fr;
     min-height: 520px;
-    margin-bottom: 48px;
+    margin-bottom:0;
     background: linear-gradient(135deg, var(--primary), var(--dark));
     font-family: var(--font-body);
 }
@@ -350,11 +350,12 @@ main.container {
     padding: 56px 24px 40px;
     text-align: center;
     font-family: var(--font-body);
+    margin-bottom: 0;
 }
 
 .features h2 {
     max-width: 700px;
-    margin: 0 auto 14px;
+    margin-bottom: 0;
     color: var(--primary);
     font-size: 2.8rem;
     font-weight: 700;
@@ -384,20 +385,14 @@ main.container {
     text-transform: uppercase;
 }
 
-.heading{
-    color: #1e3a5f;
-    font-family: var(--font-body);
-    font-size: 1.5rem;
-    font-weight: 700;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-}
+
 
 /* Split row: photo + text */
 .split {
     padding: 64px 24px;
     background: #eaf0f6;
     font-family: var(--font-body);
+    margin-top: 0;
 }
 
 .split-inner {
@@ -569,4 +564,254 @@ main.container {
     .split-media img { height: 280px; }
     .features h2,
     .split-copy h3 { font-size: 2rem; }
+}
+
+
+
+/* ---------- FAQ ---------- */
+.faq {
+    padding: 72px 24px;
+    background: #fff;
+    font-family: var(--font-body);
+}
+
+.faq-inner {
+    display: grid;
+    grid-template-columns: 1.85fr 1fr;
+    max-width: 1100px;
+    margin: 0 auto;
+    text-align: left;
+}
+
+.faq-main { padding-right: 48px; }
+
+.faq h2 {
+    margin: 0 0 8px;
+    color: var(--primary);
+    font-size: 2.8rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.faq-sub {
+    margin: 0 0 24px;
+    color: var(--primary);
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+.faq-item summary {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 12px;
+    cursor: pointer;
+    list-style: none;
+    color: #334155;
+    font-family: var(--font-head);
+    font-size: 1.35rem;
+    font-weight: 700;
+}
+
+.faq-item summary::-webkit-details-marker { display: none; }
+
+/* round plus icon, becomes a minus when the question is open */
+.faq-item summary::before {
+    content: "+";
+    flex: 0 0 auto;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #0d9488;
+    color: #fff;
+    font-family: var(--font-body);
+    font-size: 1rem;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.faq-item[open] summary::before { content: "−"; }
+
+.faq-item summary:hover { color: #0d9488; }
+
+.faq-item summary:focus-visible {
+    outline: 1px dotted var(--dark);
+    outline-offset: 2px;
+}
+
+.faq-item p {
+    margin: 0;
+    padding: 0 12px 18px 48px;
+    color: #475569;
+    line-height: 1.7;
+}
+
+.faq-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 14px;
+    padding-left: 48px;
+    border-left: 1px solid #e2e8f0;
+}
+
+.faq-side img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    background: linear-gradient(135deg, var(--primary), var(--dark));
+}
+
+.faq-side h3 {
+    margin: 10px 0 0;
+    color: var(--primary);
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
+@media (max-width: 800px) {
+    .faq { padding: 48px 20px; }
+    .faq h2 { font-size: 2rem; }
+    .faq-inner { grid-template-columns: 1fr; }
+    .faq-main { padding-right: 0; }
+
+    .faq-side {
+        margin-top: 32px;
+        padding: 32px 0 0;
+        border-left: 0;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .faq-side img { aspect-ratio: 4 / 3; }
+}
+/* ---------- Who it's for ---------- */
+.audience {
+    padding: 72px 24px 80px;
+    background: var(--dark);
+    color: #fff;
+    text-align: center;
+    font-family: var(--font-body);
+}
+.heading{
+    color: #1e3a5f;
+    margin-top: 40px;
+}
+.features h2{
+   margin: auto;
+    color: #1e3a5f;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.1;
+    text-transform: uppercase; 
+}
+.features-sub{
+    margin-top: 2px;
+    margin-bottom: 0;
+    color: #1e3a5f;
+}
+
+.aud-label,.heading {
+    display: inline-block;
+    padding: 6px 14px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.audience h2 {
+    margin: 2px auto 10px;
+    color: #fff;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.1;
+    text-transform: uppercase;
+}
+
+.aud-sub { margin: 0 auto 56px; color: #94a3b8; }
+
+
+.aud-columns {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 1100px;
+    margin: 0 auto;
+    text-align: left;
+}
+
+.aud-col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 0 32px;
+    border-left: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+.aud-col:first-child { border-left: 0; padding-left: 0; }
+.aud-col:last-child { padding-right: 0; }
+
+.aud-icon { width: 30px; height: 30px; color: var(--accent); }
+
+.aud-col h3 {
+    margin: 4px 0 0;
+    color: #fff;
+    font-size: 1.8rem;
+    font-weight: 700;
+    text-transform: uppercase;
+}
+
+.aud-col h3::after {
+    content: "";
+    display: block;
+    width: 40px;
+    height: 3px;
+    margin-top: 10px;
+    background: var(--accent);
+}
+
+.aud-promise { margin: 0; color: #94a3b8; line-height: 1.7; }
+
+.aud-list { flex-grow: 1; margin: 0; padding: 0; list-style: none; }
+
+.aud-list li {
+    position: relative;
+    padding: 5px 0 5px 22px;
+    color: #cbd5e1;
+    font-size: 0.95rem;
+}
+
+.aud-list li::before {
+    content: "✓";
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+}
+
+.aud-link {
+    margin-top: 12px;
+    color: var(--accent);
+    font-family: var(--font-head);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-decoration: none;
+    text-transform: uppercase;
+}
+
+.aud-link:hover { color: #fff; text-decoration: none; }
+
+@media (max-width: 800px) {
+    .audience h2 { font-size: 2rem; }
+    .aud-columns { grid-template-columns: 1fr; }
+    .aud-col {
+        padding: 28px 0;
+        border-left: 0;
+        border-top: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .aud-col:first-child { border-top: 0; padding-top: 0; }
+
 }
