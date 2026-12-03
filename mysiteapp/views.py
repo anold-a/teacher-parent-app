@@ -58,9 +58,11 @@ def base(request):
         ],
     }
 
-    context = {'hero': hero}
-    for section in (get_landing_sections,get_faq_section):
-     context.update(section())
+
+  
+
+        context = {'hero': hero, **get_landing_sections(), **get_audience_section(), **get_how_it_works_section(), **get_faq_section()}
+
     if request.user.is_authenticated:
         context['greeting'] = get_greeting()
         context['user_name'] = request.user.username
@@ -72,6 +74,8 @@ def get_landing_sections():
     return {
         'features_header': {
     'label': 'Features',
+    'title': 'Everything parents and teachers need, in one place',
+'subtext': 'Stay informed, stay connected and never miss what matters at school.',
 },
         
       'feature_split': {
@@ -100,6 +104,7 @@ def get_landing_sections():
 ],
       
     }
+
 
 def get_faq_section():
     return {
@@ -132,6 +137,49 @@ def get_faq_section():
             'image_alt': 'A parent and a teacher smiling together at a school',
             'cta_title': 'Still have questions?',
             'cta': {'label': 'Contact us', 'href': '#contact'},
+
+def get_audience_section():
+    return {
+        'audience': {
+            'label': 'Who it’s for',
+            'title': 'Built for everyone around the child',
+            'subtext': 'Each role gets exactly what it needs, in one place.',
+            'roles': [
+                {
+                    'icon': 'parents',
+                    'title': 'Parents',
+                    'promise': 'Follow your child’s progress and talk to teachers without the phone tag.',
+                    'benefits': [
+                        'Message teachers directly',
+                        'See progress term by term',
+                        'Book meetings in a few taps',
+                    ],
+                    'link': {'label': 'Log in as a parent', 'href': reverse('login')},
+                },
+                {
+                    'icon': 'teachers',
+                    'title': 'Teachers',
+                    'promise': 'Post updates and schedule meetings in one place.',
+                    'benefits': [
+                        'Share progress updates with parents',
+                        'Schedule parent-teacher meetings',
+                        'Reply to messages from one inbox',
+                    ],
+                    'link': {'label': 'Log in as a teacher', 'href': reverse('login')},
+                },
+                {
+                    'icon': 'admin',
+                    'title': 'School admin',
+                    'promise': 'Manage accounts and keep everyone connected.',
+                    'benefits': [
+                        'Create accounts for teachers and parents',
+                        'Keep communication in one place',
+                        'Share announcements with the whole school',
+                    ],
+                    'link': {'label': 'Contact us', 'href': '#contact'},
+                },
+            ],
+
         }
     }
 
