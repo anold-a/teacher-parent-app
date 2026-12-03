@@ -78,6 +78,29 @@
         {% endfor %}
     </div>
 </section>
+
+<section id="faq" class="faq">
+    <div class="faq-inner">
+        <div class="faq-main">
+            <h2>{{ faq.title }}</h2>
+            <h3 class="faq-sub">{{ faq.subheading }}</h3>
+
+            <div class="faq-list">
+                {% for item in faq.items %}
+                <details class="faq-item" name="faq-items"{% if forloop.first %} open{% endif %}>
+                    <summary>{{ item.question }}</summary>
+                    <p>{{ item.answer }}</p>
+                </details>
+                {% endfor %}
+            </div>
+        </div>
+
+        <aside class="faq-side">
+            <img src="{% static faq.image %}" alt="{{ faq.image_alt }}">
+            <h3>{{ faq.cta_title }}</h3>
+            <a class="btn-dark" href="{{ faq.cta.href }}">{{ faq.cta.label }}</a>
+        </aside>
+      </section>
 <section id="audience" class="audience">
     <span class="aud-label">{{ audience.label }}</span>
     <h2>{{ audience.title }}</h2>
@@ -103,6 +126,7 @@
             <a class="aud-link" href="{{ r.link.href }}">{{ r.link.label }} →</a>
         </div>
         {% endfor %}
+
     </div>
 </section>
 

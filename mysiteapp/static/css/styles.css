@@ -568,9 +568,10 @@ main.container {
 
 
 
+
+/* ---------- How it works ---------- */
 .how {
-    padding: 70px 2px 80px;
-    max-width: 1200px;
+    padding: 70px 24px 80px;
     background: var(--bg);
     font-family: var(--font-body);
 }
@@ -581,13 +582,7 @@ main.container {
     text-align: left;
 }
 
-.how h2 {
-    margin: 0 0 14px;
-    color: var(--primary);
-    font-size: 2.8rem;
-    font-weight: 700;
-    line-height: 1.1;
-}
+.how h2 { margin-bottom: 14px; }
 
 .how-intro {
     margin: 0 0 28px;
@@ -611,11 +606,48 @@ main.container {
     font-weight: 700;
 }
 
+/* ---------- FAQ ---------- */
+.faq {
+    padding: 72px 24px;
+    background: #fff;
+    font-family: var(--font-body);
+}
+
+.faq-inner {
+    display: grid;
+    grid-template-columns: 1.85fr 1fr;
+    max-width: 1100px;
+    margin: 0 auto;
+    text-align: left;
+}
+
+.faq-main { padding-right: 48px; }
+
+.how h2,
+.faq h2 {
+    margin-top: 0;
+    color: var(--primary);
+    font-size: 2.8rem;
+    font-weight: 700;
+    line-height: 1.1;
+}
+
+.faq h2 { margin-bottom: 8px; }
+
+.faq-sub {
+    margin: 0 0 24px;
+    color: var(--primary);
+    font-size: 1.4rem;
+    font-weight: 700;
+}
+
+/* ---------- Shared accordion (FAQ + How it works) ---------- */
+.faq-item summary,
 .how-step summary {
     display: flex;
     align-items: center;
-    gap: 12px;
-    padding: 12px 12px;
+    gap: 14px;
+    padding: 14px 12px;
     cursor: pointer;
     list-style: none;
     color: #334155;
@@ -624,45 +656,90 @@ main.container {
     font-weight: 700;
 }
 
+.faq-item summary::-webkit-details-marker,
 .how-step summary::-webkit-details-marker { display: none; }
 
-/* round plus icon, becomes a minus when the step is open */
+.faq-item summary::before,
 .how-step summary::before {
     content: "+";
     flex: 0 0 auto;
     display: grid;
     place-items: center;
-    width: 24px;
-    height: 24px;
+    width: 22px;
+    height: 22px;
     border-radius: 50%;
-    background: var(--primary);
+    background: #0d9488;
     color: #fff;
     font-family: var(--font-body);
-    font-size: 1.1rem;
+    font-size: 1rem;
     font-weight: 700;
     line-height: 1;
 }
 
+.faq-item[open] summary::before,
 .how-step[open] summary::before { content: "−"; }
 
+.faq-item summary:hover,
 .how-step summary:hover { color: #0d9488; }
 
+.faq-item summary:focus-visible,
 .how-step summary:focus-visible {
     outline: 1px dotted var(--dark);
     outline-offset: 2px;
 }
 
+.faq-item p,
 .how-step p {
     margin: 0;
-    padding: 0 12px 20px 50px;
+    padding: 0 12px 18px 48px;
     color: #475569;
     line-height: 1.7;
 }
 
+.faq-side {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: 14px;
+    padding-left: 48px;
+    border-left: 1px solid #e2e8f0;
+}
+
+.faq-side img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 3 / 2;
+    object-fit: cover;
+    background: linear-gradient(135deg, var(--primary), var(--dark));
+}
+
+.faq-side h3 {
+    margin: 10px 0 0;
+    color: var(--primary);
+    font-size: 1.5rem;
+    font-weight: 700;
+}
+
 @media (max-width: 800px) {
     .how { padding: 48px 20px 56px; }
-    .how h2 { font-size: 2rem; }
+    .how h2,
+    .faq h2 { font-size: 2rem; }
     .how-photo { aspect-ratio: 4 / 3; }
+
+    .faq { padding: 48px 20px; }
+    .faq-inner { grid-template-columns: 1fr; }
+    .faq-main { padding-right: 0; }
+
+    .faq-side {
+        margin-top: 32px;
+        padding: 32px 0 0;
+        border-left: 0;
+        border-top: 1px solid #e2e8f0;
+    }
+
+    .faq-side img { aspect-ratio: 4 / 3; }
+}
 
 /* ---------- Who it's for ---------- */
 .audience {
