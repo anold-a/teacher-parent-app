@@ -58,11 +58,9 @@ def base(request):
         ],
     }
 
+     context = {'hero': hero, **get_landing_sections(), **get_audience_section(), **get_how_it_works_section(), **get_faq_section()}
 
-  
-
-        context = {'hero': hero, **get_landing_sections(), **get_audience_section(), **get_how_it_works_section(), **get_faq_section()}
-
+    
     if request.user.is_authenticated:
         context['greeting'] = get_greeting()
         context['user_name'] = request.user.username
@@ -106,6 +104,32 @@ def get_landing_sections():
     }
 
 
+
+def get_how_it_works_section():
+    return {
+        'how': {
+            'title': 'How Elimu Hub works',
+            'intro': 'From the first login to the first meeting booked, parents and teachers are connected in a few simple steps. The school sets everything up, so you only need your phone.',
+            'image': 'images/works.png',
+            'image_alt': 'Parents and teachers reading messages on their phones at a school',
+            'subheading': 'Here’s what that looks like:',
+            'steps': [
+                {
+                    'title': 'The school creates your account',
+                    'text': 'Your school’s admin sets up your account and gives you a username and password. There is nothing to sign up for.',
+                },
+                {
+                    'title': 'Log in and find your child’s teachers',
+                    'text': 'Log in on any phone or computer. Your child’s teachers and your messages are ready as soon as you arrive.',
+                },
+                {
+                    'title': 'Message, check progress and book meetings',
+                    'text': 'Talk to teachers directly, see progress term by term and book parent-teacher meetings in a few taps.',
+                },
+            ],
+        }
+    }
+
 def get_faq_section():
     return {
         'faq': {
@@ -137,6 +161,9 @@ def get_faq_section():
             'image_alt': 'A parent and a teacher smiling together at a school',
             'cta_title': 'Still have questions?',
             'cta': {'label': 'Contact us', 'href': '#contact'},
+       'cta': {'label': 'Contact us', 'href': '#contact'},
+        },
+    }
 
 def get_audience_section():
     return {
@@ -149,33 +176,21 @@ def get_audience_section():
                     'icon': 'parents',
                     'title': 'Parents',
                     'promise': 'Follow your child’s progress and talk to teachers without the phone tag.',
-                    'benefits': [
-                        'Message teachers directly',
-                        'See progress term by term',
-                        'Book meetings in a few taps',
-                    ],
+                    'benefits': ['Message teachers directly', 'See progress term by term', 'Book meetings in a few taps'],
                     'link': {'label': 'Log in as a parent', 'href': reverse('login')},
                 },
                 {
                     'icon': 'teachers',
                     'title': 'Teachers',
                     'promise': 'Post updates and schedule meetings in one place.',
-                    'benefits': [
-                        'Share progress updates with parents',
-                        'Schedule parent-teacher meetings',
-                        'Reply to messages from one inbox',
-                    ],
+                    'benefits': ['Share progress updates with parents', 'Schedule parent-teacher meetings', 'Reply to messages from one inbox'],
                     'link': {'label': 'Log in as a teacher', 'href': reverse('login')},
                 },
                 {
                     'icon': 'admin',
                     'title': 'School admin',
                     'promise': 'Manage accounts and keep everyone connected.',
-                    'benefits': [
-                        'Create accounts for teachers and parents',
-                        'Keep communication in one place',
-                        'Share announcements with the whole school',
-                    ],
+                    'benefits': ['Create accounts for teachers and parents', 'Keep communication in one place', 'Share announcements with the whole school'],
                     'link': {'label': 'Contact us', 'href': '#contact'},
                 },
             ],
