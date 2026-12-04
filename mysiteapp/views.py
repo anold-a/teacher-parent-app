@@ -49,8 +49,6 @@ def base(request):
         'subtext': 'Message teachers, follow progress updates and book meetings, all from one simple dashboard.',
         'secondary_cta': {'label': 'See how it works', 'url_name': 'register_user'},
         'points': ['Direct messages', 'Progress updates', 'Meeting scheduling'],
-        'progress_card': { 'title': 'New progress update', 'text': 'Maths: improving'},
-        'meeting_card': {'title': 'Parent-teacher meeting', 'time': 'Thu 3:00 PM'},
         'stats': [
             {'value': '500+', 'label': 'parents'},
             {'value': '40+', 'label': 'teachers'},
@@ -58,7 +56,10 @@ def base(request):
         ],
     }
 
-     context = {'hero': hero, **get_landing_sections(), **get_audience_section(), **get_how_it_works_section(), **get_faq_section()}
+      
+      
+      
+    context = {'hero': hero, **get_landing_sections(), **get_audience_section(), **get_how_it_works_section(), **get_faq_section(), **get_contact_section(), **get_cta_section()}
 
     
     if request.user.is_authenticated:
@@ -103,6 +104,38 @@ def get_landing_sections():
       
     }
 
+def get_audience_section():
+    return {
+        'audience': {
+            'label': 'Who it’s for',
+            'title': 'Built for everyone around the child',
+            'subtext': 'Each role gets exactly what it needs, in one place.',
+            'roles': [
+                {
+                    'icon': 'parents',
+                    'title': 'Parents',
+                    'promise': 'Follow your child’s progress and talk to teachers without the phone tag.',
+                    'benefits': ['Message teachers directly', 'See progress term by term', 'Book meetings in a few taps'],
+                    'link': {'label': 'Log in as a parent', 'href': reverse('login')},
+                },
+                {
+                    'icon': 'teachers',
+                    'title': 'Teachers',
+                    'promise': 'Post updates and schedule meetings in one place.',
+                    'benefits': ['Share progress updates with parents', 'Schedule parent-teacher meetings', 'Reply to messages from one inbox'],
+                    'link': {'label': 'Log in as a teacher', 'href': reverse('login')},
+                },
+                {
+                    'icon': 'admin',
+                    'title': 'School admin',
+                    'promise': 'Manage accounts and keep everyone connected.',
+                    'benefits': ['Create accounts for teachers and parents', 'Keep communication in one place', 'Share announcements with the whole school'],
+                    'link': {'label': 'Contact us', 'href': '#contact'},
+                },
+            ],
+
+        }
+    }
 
 
 def get_how_it_works_section():
@@ -137,27 +170,27 @@ def get_faq_section():
             'subheading': 'Quick answers about using Elimu Hub',
             'items': [
                 {
-                    'question': 'How do I get an account?',
+                    'question': 'How do I get an account if I can’t find a sign-up button on the website?',
                     'answer': 'Your school’s admin creates your account and gives you a username and password. There is nothing to sign up for.',
                 },
                 {
-                    'question': 'Does it work on a phone?',
+                    'question': 'Does Elimu Hub work on my phone, or do I need to install an app first?',
                     'answer': 'Yes. Elimu Hub works in the browser on any phone, tablet or computer, with no app to install.',
                 },
                 {
-                    'question': 'Who can see my messages?',
+                    'question': 'Who is able to see the messages I send to my child’s teachers?',
                     'answer': 'Only people with an account created by the school can log in, and messages are shown only to the people they are sent to and from.',
                 },
                 {
-                    'question': 'Can I talk to my child’s teachers directly?',
+                    'question': 'Can I talk to my child’s teachers directly, or do I have to go through the school office?',
                     'answer': 'Yes. Send a message to any teacher from your inbox and they reply in the same place.',
                 },
                 {
-                    'question': 'What if I forget my password?',
+                    'question': 'What should I do if I forget my password or can’t log in to my account?',
                     'answer': 'Ask your school’s admin to reset it for you.',
                 },
             ],
-            'image': 'images/faq.jpg',
+            'image': 'images/screen.png',
             'image_alt': 'A parent and a teacher smiling together at a school',
             'cta_title': 'Still have questions?',
             'cta': {'label': 'Contact us', 'href': '#contact'},
@@ -165,36 +198,29 @@ def get_faq_section():
         },
     }
 
-def get_audience_section():
-    return {
-        'audience': {
-            'label': 'Who it’s for',
-            'title': 'Built for everyone around the child',
-            'subtext': 'Each role gets exactly what it needs, in one place.',
-            'roles': [
-                {
-                    'icon': 'parents',
-                    'title': 'Parents',
-                    'promise': 'Follow your child’s progress and talk to teachers without the phone tag.',
-                    'benefits': ['Message teachers directly', 'See progress term by term', 'Book meetings in a few taps'],
-                    'link': {'label': 'Log in as a parent', 'href': reverse('login')},
-                },
-                {
-                    'icon': 'teachers',
-                    'title': 'Teachers',
-                    'promise': 'Post updates and schedule meetings in one place.',
-                    'benefits': ['Share progress updates with parents', 'Schedule parent-teacher meetings', 'Reply to messages from one inbox'],
-                    'link': {'label': 'Log in as a teacher', 'href': reverse('login')},
-                },
-                {
-                    'icon': 'admin',
-                    'title': 'School admin',
-                    'promise': 'Manage accounts and keep everyone connected.',
-                    'benefits': ['Create accounts for teachers and parents', 'Keep communication in one place', 'Share announcements with the whole school'],
-                    'link': {'label': 'Contact us', 'href': '#contact'},
-                },
-            ],
 
+
+def get_contact_section():
+    return {
+        'contact': {
+            'label': 'Contact',
+            'title': 'Get in touch',
+            'subtext': 'Reach out to the school office for support, admissions, or general inquiries.',
+            'items': [
+                {'icon': 'email', 'title': 'Email', 'text': 'office@elimuhub.ac.ke'},
+                {'icon': 'phone', 'title': 'Phone', 'text': '+254 712 345 678'},
+                {'icon': 'location', 'title': 'Location', 'text': 'Ngong Road, Nairobi, Kenya'},
+            ],
+        }
+    }
+
+
+def get_cta_section():
+    return {
+        'cta_band': {
+            'title': 'Ready to stay connected?',
+            'text': 'Log in to message teachers, follow progress and book meetings.',
+            'button': {'label': 'Log in', 'href': reverse('login')},
         }
     }
 
