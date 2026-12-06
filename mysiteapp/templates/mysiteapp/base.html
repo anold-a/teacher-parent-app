@@ -13,37 +13,56 @@
 </head>
 <body>
     <header class="topbar">
+    <div class="topbar-inner">
         <a class="brand" href="{% url 'index' %}">
-             Elimu Hub
+            <span>Elimu</span>
+            <span>Hub</span>
         </a>
 
-        <nav class="links">
-            {% if user.is_authenticated %}
-                {% with page=request.resolver_match.url_name %}
-                    <a href="{% url 'messages' %}" class="{% if page == 'messages' %}active{% endif %}">Messages</a>
-                    <a href="{% url 'progress_updates' %}" class="{% if page == 'progress_updates' %}active{% endif %}">Progress Updates</a>
-                    <a href="{% url 'meetings' %}" class="{% if page == 'meetings' %}active{% endif %}">Meetings</a>
-                {% endwith %}
-            {% else %}
-                <a href="{% url 'index' %}#features">Features</a>
-                <a href="{% url 'index' %}#how-it-works">How it works</a>
-                <a href="{% url 'index' %}#about">About</a>
-                <a href="{% url 'index' %}#contact">Contact</a>
-                
-            {% endif %}
-        </nav>
+        <div class="topbar-right">
+            <div class="utility">
+                <div class="utility-links">
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'logout' %}">Logout</a>
+                    {% else %}
+                        <a href="{% url 'login' %}">Log in</a>
+                        <a href="{% url 'register_user' %}">Sign up</a>
+                    {% endif %}
+                    <a href="{% url 'index' %}#contact">Contact</a>
+                </div>
+                <!-- Add your real social icons here once you have accounts:
+                <div class="social">
+                    <a href="https://..." aria-label="Facebook"><svg viewBox="0 0 24 24">...</svg></a>
+                </div>
+                -->
+            </div>
 
-        <div class="actions">
-            {% if user.is_authenticated %}
-                <a class="btn-signup" href="{% url 'index' %}">Logout</a>
-            {% else %}
-                <a class="btn-signup" href="{% url 'register_user' %}">Sign up</a>
-            {% endif %}
-            <a class="avatar" href="{% url 'login' %}" aria-label="Account">
-                <svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zm0 2c-4 0-8 2-8 5v1h16v-1c0-3-4-5-8-5z"/></svg>
-            </a>
+            <nav class="links" aria-label="Main">
+                <ul class="nav-list">
+                    {% if user.is_authenticated %}
+                        {% with page=request.resolver_match.url_name %}
+                        <li><a href="{% url 'messages' %}" class="{% if page == 'messages' %}active{% endif %}">Messages</a></li>
+                        <li><a href="{% url 'progress_updates' %}" class="{% if page == 'progress_updates' %}active{% endif %}">Progress Updates</a></li>
+                        <li><a href="{% url 'meetings' %}" class="{% if page == 'meetings' %}active{% endif %}">Meetings</a></li>
+                        {% endwith %}
+                    {% else %}
+                        <li><a href="{% url 'index' %}#features">Features</a></li>
+                        <li><a href="{% url 'index' %}#how-it-works">How it works</a></li>
+                        <li class="has-dropdown">
+                            <a href="{% url 'index' %}#audience" aria-haspopup="true">About</a>
+                            <ul class="dropdown">
+                                <li><a href="{% url 'index' %}#audience">Who it’s for</a></li>
+                                <li><a href="{% url 'index' %}#faq">Questions parents ask</a></li>
+                                <li><a href="{% url 'index' %}#contact">Contact the school</a></li>
+                            </ul>
+                        </li>
+                        <li><a href="{% url 'index' %}#contact">Contact</a></li>
+                    {% endif %}
+                </ul>
+            </nav>
         </div>
-    </header>
+    </div>
+</header>
 
     <main class="container">
         {% if greeting %}
