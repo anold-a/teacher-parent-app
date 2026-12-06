@@ -16,24 +16,16 @@
     </div>
 
     <div class="hero-photo">
-        <div class="float-card top">
-            
-            <small>{{ hero.progress_card.title }}</small>
-            <strong>{{ hero.progress_card.text }}</strong>
-        </div>
-        <div class="float-card bottom">
-            <strong>{{ hero.meeting_card.title }}</strong>
-            <small>{{ hero.meeting_card.time }}</small>
-        </div>
+       
     </div>
 
-    <div class="hero-stats">
-        {% for s in hero.stats %}<span><b>{{ s.value }}</b> {{ s.label }}</span>{% endfor %}
-    </div>
+    
 </section>
 
 <section id="features" class="features">
     <span class="heading">{{ features_header.label }}</span>
+    <h2>{{ features_header.title }}</h2>
+    <p class="features-sub">{{ features_header.subtext }}</p>
     
 </section>
 
@@ -75,5 +67,103 @@
         </article>
         {% endfor %}
     </div>
+</section>
+<section id="audience" class="audience">
+    <span class="aud-label">{{ audience.label }}</span>
+    <h2>{{ audience.title }}</h2>
+    <p class="aud-sub">{{ audience.subtext }}</p>
+
+    <div class="aud-columns">
+        {% for r in audience.roles %}
+        <div class="aud-col">
+            <svg class="aud-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                {% if r.icon == 'parents' %}
+                    <circle cx="8" cy="7" r="3"/><path d="M2 20v-3a5 5 0 0 1 10 0v3"/><circle cx="17" cy="9" r="2.5"/><path d="M14.5 20v-2.5a3.5 3.5 0 0 1 7 0V20"/>
+                {% elif r.icon == 'teachers' %}
+                    <path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 3 3 6 3s6-1.5 6-3v-4.5"/>
+                {% else %}
+                    <path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>
+                {% endif %}
+            </svg>
+            <h3>{{ r.title }}</h3>
+            <p class="aud-promise">{{ r.promise }}</p>
+            <ul class="aud-list">
+                {% for b in r.benefits %}<li>{{ b }}</li>{% endfor %}
+            </ul>
+            <a class="aud-link" href="{{ r.link.href }}">{{ r.link.label }} →</a>
+        </div>
+        {% endfor %}
+
+    </div>
+</section>
+<section id="how-it-works" class="how">
+    <div class="how-inner">
+        <h2>{{ how.title }}</h2>
+        <p class="how-intro">{{ how.intro }}</p>
+        <img class="how-photo" src="{% static how.image %}" alt="{{ how.image_alt }}">
+        <h3 class="how-sub">{{ how.subheading }}</h3>
+
+        <div class="how-steps">
+            {% for s in how.steps %}
+            <details class="how-step" name="how-steps">
+                <summary>{{ s.title }}</summary>
+                <p>{{ s.text }}</p>
+            </details>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+
+<section id="faq" class="faq">
+    <div class="faq-inner">
+        <div class="faq-main">
+            <h2>{{ faq.title }}</h2>
+            <h3 class="faq-sub">{{ faq.subheading }}</h3>
+
+            <div class="faq-list">
+                {% for item in faq.items %}
+                <details class="faq-item" name="faq-items">
+                    <summary>{{ item.question }}</summary>
+                    <p>{{ item.answer }}</p>
+                </details>
+                {% endfor %}
+            </div>
+        </div>
+
+        <aside class="faq-side">
+            <img src="{% static faq.image %}" alt="{{ faq.image_alt }}">
+            <h3>{{ faq.cta_title }}</h3>
+            <a class="btn-dark" href="{{ faq.cta.href }}">{{ faq.cta.label }}</a>
+        </aside>
+      </section>
+
+<section id="contact" class="contact">
+    <span class="aud-label">{{ contact.label }}</span>
+    <h2>{{ contact.title }}</h2>
+    <p class="contact-sub">{{ contact.subtext }}</p>
+
+    <div class="contact-grid">
+        {% for i in contact.items %}
+        <div class="contact-card">
+            <svg class="contact-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                {% if i.icon == 'email' %}
+                    <rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>
+                {% elif i.icon == 'phone' %}
+                    <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>
+                {% else %}
+                    <path d="M12 21s-7-6.5-7-11a7 7 0 0 1 14 0c0 4.5-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>
+                {% endif %}
+            </svg>
+            <h3>{{ i.title }}</h3>
+            <p>{{ i.text }}</p>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<section class="cta-band">
+    <h2>{{ cta_band.title }}</h2>
+    <p>{{ cta_band.text }}</p>
+    <a class="btn-teal" href="{{ cta_band.button.href }}">{{ cta_band.button.label }}</a>
 </section>
 {% endblock %}
