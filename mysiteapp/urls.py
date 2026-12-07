@@ -12,4 +12,7 @@ urlpatterns = [
     path('progress_updates/', views.progress_updates_view, name='progress_updates'),
     path('meetings/', views.meetings_view, name='meetings'),
     path('logout/', views.logout_view, name='logout'),
+    path('messages/read-all/', views.mark_all_read, name='mark_all_read'),
+    path('messages/<int:user_id>/', views.messages_view, name='messages_with'),
+    path('files/<int:pk>/', views.attachment_view, name='attachment'),
 ]

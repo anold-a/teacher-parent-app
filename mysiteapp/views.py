@@ -1,5 +1,5 @@
 # views.py
-
+from django.shortcuts import render, redirect, get_object_or_404
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.decorators import login_required,user_passes_test
@@ -10,6 +10,10 @@ from django.contrib import messages
 from django.contrib.auth.models import User
 from django.contrib.auth import get_user_model
 from datetime import datetime
+import os
+from django.db.models import Q, Count
+from django.http import Http404, FileResponse
+from django.views.decorators.http import require_POST
 
 
 
@@ -224,28 +228,109 @@ def get_cta_section():
         }
     }
 
-@user_passes_test(is_parent)
-@login_required
-def messages_view(request):
-    messages_received = Message.objects.filter(receiver=request.user)
-    messages_sent = Message.objects.filter(sender=request.user)
+ALLOWED_EXTENSIONS = {'.pdf', '.png', '.jpg', '.jpeg', '.docx'}
+MAX_UPLOAD = 5 * 1024 * 1024
+
+def can_message(user):
+    return user.is_superuser or user.is_staff or getattr(user, 'role', None) in ('parent', 'teacher')
+def get_contacts(user):
+    """Who this user is allowed to message."""
     User = get_user_model()
-    users = User.objects.all()
+    people = User.objects.exclude(id=user.id)
+    role = getattr(user, 'role', None)
+    if user.is_superuser:
+        return people
+    if role == 'parent':
+        return people.filter(role='teacher')
+    if role == 'teacher':
+        return people.filter(role='parent')
+    return people.none()
+
+
+@login_required
+@user_passes_test(can_message)
+def messages_view(request, user_id=None):
+    User = get_user_model()
+    me = request.user
+    contacts = get_contacts(me)
+
     if request.method == 'POST':
-        form = MessageForm(request.POST)
-        if form.is_valid():
-            message = form.save(commit=False)
-            message.sender = request.user
-            message.receiver = User.objects.get(id=request.POST['receiver'])
-            message.save()
-            return redirect('messages')
-    else:
-        form = MessageForm()
+        content = request.POST.get('content', '').strip()
+        upload = request.FILES.get('attachment')
+        receiver = get_object_or_404(contacts, id=request.POST.get('receiver'))
+        back = redirect('messages_with', user_id=receiver.id)
+
+        if upload:
+            ext = os.path.splitext(upload.name)[1].lower()
+            if ext not in ALLOWED_EXTENSIONS:
+                messages.error(request, 'That file type is not allowed. Use PDF, PNG, JPG or DOCX.')
+                return back
+            if upload.size > MAX_UPLOAD:
+                messages.error(request, 'That file is larger than 5 MB.')
+                return back
+
+        if content or upload:
+            Message.objects.create(sender=me, receiver=receiver,
+                                   content=content, attachment=upload or '')
+        return back
+
+    
+    conversations, seen = [], set()
+    for m in (Message.objects.filter(Q(sender=me) | Q(receiver=me))
+              .select_related('sender', 'receiver').order_by('-timestamp')):
+        other = m.receiver if m.sender_id == me.id else m.sender
+        if other.id not in seen:
+            seen.add(other.id)
+            conversations.append({'user': other, 'last': m})
+
+    compose_new = bool(request.GET.get('new'))
+    active = None
+    if user_id is not None:
+        active = get_object_or_404(User, id=user_id)
+        if active.id not in seen and not contacts.filter(id=active.id).exists():
+            raise Http404
+    elif conversations and not compose_new:
+        active = conversations[0]['user']
+
+    thread = []
+    if active:
+        
+        Message.objects.filter(sender=active, receiver=me, is_read=False).update(is_read=True)
+        thread = list(Message.objects
+                      .filter(Q(sender=me, receiver=active) | Q(sender=active, receiver=me))
+                      .select_related('sender').order_by('timestamp'))
+
+    unread = dict(Message.objects.filter(receiver=me, is_read=False)
+                  .order_by().values_list('sender').annotate(n=Count('id')))
+    for c in conversations:
+        c['unread'] = unread.get(c['user'].id, 0)
+
     return render(request, 'mysiteapp/messages.html', {
-        'messages_received': messages_received, 
-        'messages_sent': messages_sent,
-          'form': form,
-          'users_list': users})
+        'conversations': conversations,
+        'active': active,
+        'thread': thread,
+        'shared_files': [m for m in thread if m.attachment],
+        'contacts': contacts,
+        'compose_new': compose_new,
+        'total_unread': sum(unread.values()),
+        'progress_count': ProgressUpdate.objects.count(),
+        'meeting_count': Meeting.objects.count(),
+    })
+
+
+@login_required
+@require_POST
+def mark_all_read(request):
+    Message.objects.filter(receiver=request.user, is_read=False).update(is_read=True)
+    return redirect('messages')
+
+
+@login_required
+def attachment_view(request, pk):
+    m = get_object_or_404(Message, pk=pk)
+    if request.user.id not in (m.sender_id, m.receiver_id) or not m.attachment:
+        raise Http404
+    return FileResponse(m.attachment.open('rb'), as_attachment=True, filename=m.filename)
 
 
 @login_required
@@ -263,7 +348,7 @@ def progress_updates_view(request):
     form = ProgressUpdateForm()
     return render(request, 'mysiteapp/progress_updates.html', {'updates': updates, 'form': form})
 
-# Meetings view - protected
+
 @login_required
 def meetings_view(request):
     if request.method == 'POST':
@@ -274,12 +359,12 @@ def meetings_view(request):
             meeting.save()
             return redirect('meetings')
         else:
-            messages.info(request,'Please register before logging in to usse the application')
+            messages.info(request,'Please register before logging in to use the application')
     meetings = Meeting.objects.all()
     form = MeetingForm()
     return render(request, 'mysiteapp/meetings.html', {'meetings': meetings, 'form': form})
 
-# Login view
+
 def login_view(request):
     if request.method == 'POST':
         username = request.POST['username']
@@ -293,7 +378,7 @@ def login_view(request):
             return render(request, 'mysiteapp/login.html', {'error': 'Invalid credentials'})
     return render(request, 'mysiteapp/login.html')
 
-# Logout view
+
 def logout_view(request):
     logout(request)
     return redirect('login')
