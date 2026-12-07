@@ -3,51 +3,358 @@
 {% block title %}Messages{% endblock %}
 
 {% block content %}
-<h2>Messages</h2>
-<a href="{% url 'index' %}" class="btn btn-secondary">Logout</a>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=block" rel="stylesheet">
 
+<div class="msg-app{% if active or compose_new %} has-chat{% endif %}">
 
-<h3>Messages Received</h3>
-<ul class="list-group my-4">
-    {% for message in messages_received %}
-        <li class="list-group-item">
-            <strong>From: {{ message.sender.username }}</strong>
-            <p>{{ message.content }}</p>
-            <small class="text-muted float-right">{{ message.timestamp }}</small>
-        </li>
-    {% empty %}
-        <li class="list-group-item">No messages received yet.</li>
-        {{message.content}}
-    {% endfor %}
-</ul>
+    
+    <nav class="msg-rail" aria-label="Sections">
+        <a href="{% url 'index' %}" title="Home"><span class="material-symbols-outlined">home</span></a>
+        <a href="{% url 'messages' %}" title="Messages" class="is-active" aria-current="page">
+            <span class="material-symbols-outlined">chat_bubble</span>
+            {% if total_unread %}<span class="msg-rail-badge">{{ total_unread }}</span>{% endif %}
+        </a>
+        <a href="{% url 'progress_updates' %}" title="Progress"><span class="material-symbols-outlined">monitoring</span></a>
+        <a href="{% url 'meetings' %}" title="Meetings"><span class="material-symbols-outlined">event</span></a>
+    </nav>
 
+    
+    <aside class="msg-inbox" aria-label="Inbox conversations">
+        <div class="msg-inbox-head">
+            <h1>Inbox</h1>
+            <div class="msg-head-actions">
+                <a class="msg-new" href="{% url 'messages' %}?new=1" aria-label="New message">
+                    <span class="material-symbols-outlined">add</span>
+                </a>
+                <div class="msg-menu-wrap">
+                    <button type="button" class="msg-icon-btn" data-menu="inbox-menu" aria-label="Inbox settings" aria-haspopup="true">
+                        <span class="material-symbols-outlined">settings</span>
+                    </button>
+                    <div class="msg-menu" id="inbox-menu" hidden>
+                        <button type="button" id="msg-unread-toggle">Show unread only</button>
+                        <form method="post" action="{% url 'mark_all_read' %}">
+                            {% csrf_token %}
+                            <button type="submit">Mark all as read</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
 
-<h3>Messages Sent</h3>
-<ul class="list-group my-4">
-    {% for message in messages_sent %}
-        <li class="list-group-item">
-            <strong>To: {{ message.receiver.username }}</strong>
-            <p>{{ message.content }}</p>
-            <small class="text-muted float-right">{{ message.timestamp }}</small>
-        </li>
-    {% empty %}
-        <li class="list-group-item">No messages sent yet.</li>
-    {% endfor %}
-</ul>
+        <div class="msg-search">
+            <input type="search" id="msg-filter" placeholder="Search teachers or messages" aria-label="Search conversations">
+        </div>
 
-
-<h3>Send a New Message</h3>
-<form action="{% url 'messages' %}" method="post" class="border p-4 rounded">
-    {% csrf_token %}
-    {{ form.as_p }}
-    <div class="form-group">
-        
-        
-            {% for user in users %}
-                <option value="{{ user.id }}">{{ user.username }}</option>
+        <ul class="msg-list" id="msg-list">
+            {% for c in conversations %}
+            <li class="{% if c.unread %}has-unread{% endif %}">
+                <a class="msg-row{% if active and c.user.id == active.id and not compose_new %} is-active{% endif %}"
+                   href="{% url 'messages_with' c.user.id %}">
+                    <span class="msg-avatar-wrap">
+                        <span class="msg-avatar">{{ c.user.username|slice:":1"|upper }}</span>
+                        {% if c.user.is_online %}<span class="msg-dot" title="Online"></span>{% endif %}
+                    </span>
+                    <span class="msg-row-body">
+                        <span class="msg-row-top">
+                            <strong>{{ c.user.get_full_name|default:c.user.username }}</strong>
+                            <time>{{ c.last.timestamp|date:"j M, H:i" }}</time>
+                        </span>
+                        <span class="msg-row-bottom">
+                            <span class="msg-row-preview">{% if c.last.sender_id == request.user.id %}You: {% endif %}{% if c.last.content %}{{ c.last.content|truncatechars:34 }}{% else %}Sent a file{% endif %}</span>
+                            {% if c.unread %}<span class="msg-badge">{{ c.unread }}</span>{% endif %}
+                        </span>
+                    </span>
+                </a>
+            </li>
+            {% empty %}
+            <li class="msg-empty">No conversations yet.</li>
             {% endfor %}
-        </select>
-    </div>
-    <button type="submit" class="btn btn-primary mt-3">Send</button>
-</form>
+        </ul>
+    </aside>
+
+    
+    <main class="msg-chat">
+        {% for note in messages %}
+        <div class="msg-flash" role="alert">{{ note }}</div>
+        {% endfor %}
+
+        {% if active and not compose_new %}
+            <header class="msg-chat-head">
+                <a class="msg-back" href="{% url 'messages' %}" aria-label="Back to inbox">
+                    <span class="material-symbols-outlined">arrow_back</span>
+                </a>
+                <span class="msg-avatar-wrap">
+                    <span class="msg-avatar">{{ active.username|slice:":1"|upper }}</span>
+                    {% if active.is_online %}<span class="msg-dot"></span>{% endif %}
+                </span>
+                <div class="msg-chat-title">
+                    <h2>{{ active.get_full_name|default:active.username }}</h2>
+                    <span class="msg-status{% if active.is_online %} online{% endif %}">
+                        {% if active.is_online %}Online{% elif active.last_seen %}Last seen {{ active.last_seen|timesince }} ago{% else %}{{ active.role|title }}{% endif %}
+                    </span>
+                </div>
+                <div class="msg-chat-actions">
+                    <button type="button" class="msg-details-btn" id="msg-details-btn">Details</button>
+                    <div class="msg-menu-wrap">
+                        <button type="button" class="msg-icon-btn" data-menu="chat-menu" aria-label="Conversation options" aria-haspopup="true">
+                            <span class="material-symbols-outlined">more_vert</span>
+                        </button>
+                        <div class="msg-menu" id="chat-menu" hidden>
+                            <button type="button" id="msg-profile-menu">View profile</button>
+                            <button type="button" id="msg-open-search">Search in conversation</button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <div class="msg-stream" id="msg-stream">
+                {% for m in thread %}
+                    {% ifchanged m.timestamp.date %}
+                    <div class="msg-day"><span>{{ m.timestamp|date:"j F Y" }}</span></div>
+                    {% endifchanged %}
+
+                    <div class="msg-item {% if m.sender_id == request.user.id %}mine{% else %}theirs{% endif %}">
+                        <div class="msg-meta">
+                            <span class="msg-avatar sm">{{ m.sender.username|slice:":1"|upper }}</span>
+                            <span>{% if m.sender_id == request.user.id %}You{% else %}{{ m.sender.get_full_name|default:m.sender.username }}{% endif %}</span>
+                            <time>{{ m.timestamp|date:"H:i" }}</time>
+                        </div>
+                        <div class="msg-bubble">
+                            {% if m.content %}<p>{{ m.content|linebreaksbr }}</p>{% endif %}
+                            {% if m.attachment %}
+                            <a class="msg-file" href="{% url 'attachment' m.id %}">
+                                <span class="material-symbols-outlined">description</span>
+                                <span class="msg-file-name">{{ m.filename }}</span>
+                                <span class="material-symbols-outlined">download</span>
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                {% empty %}
+                    <p class="msg-empty">No messages yet. Say hello below.</p>
+                {% endfor %}
+            </div>
+
+            <form method="post" action="{% url 'messages' %}" enctype="multipart/form-data" class="msg-compose">
+                {% csrf_token %}
+                <input type="hidden" name="receiver" value="{{ active.id }}">
+                <span class="msg-avatar sm">{{ request.user.username|slice:":1"|upper }}</span>
+                <input type="text" name="content" id="msg-text" placeholder="Write a message..." aria-label="Write a message" autocomplete="off">
+                <button type="button" class="msg-file-chip" id="msg-file-chip" title="Click to remove" hidden></button>
+
+                <div class="msg-menu-wrap">
+                    <button type="button" class="msg-icon-btn" id="msg-emoji-btn" aria-label="Insert emoji">
+                        <span class="material-symbols-outlined">sentiment_satisfied</span>
+                    </button>
+                    <div class="msg-emoji" id="msg-emoji" hidden></div>
+                </div>
+
+                <button type="button" class="msg-icon-btn" id="msg-attach-btn" aria-label="Attach file">
+                    <span class="material-symbols-outlined">attach_file</span>
+                </button>
+                <input type="file" name="attachment" id="msg-file" accept=".pdf,.png,.jpg,.jpeg,.docx" hidden>
+
+                <button type="submit" class="msg-send">Send</button>
+            </form>
+        {% else %}
+            <header class="msg-chat-head">
+                <a class="msg-back" href="{% url 'messages' %}" aria-label="Back to inbox">
+                    <span class="material-symbols-outlined">arrow_back</span>
+                </a>
+                <div class="msg-chat-title"><h2>New message</h2></div>
+            </header>
+
+            <form method="post" action="{% url 'messages' %}" class="msg-new-form">
+                {% csrf_token %}
+                <label for="msg-to">To</label>
+                <select id="msg-to" name="receiver" required>
+                    <option value="" disabled selected>Choose a person</option>
+                    {% for u in contacts %}
+                    <option value="{{ u.id }}">{{ u.get_full_name|default:u.username }}{% if u.role %} ({{ u.role|title }}){% endif %}</option>
+                    {% endfor %}
+                </select>
+
+                <label for="msg-body">Message</label>
+                <textarea id="msg-body" name="content" rows="5" placeholder="Write a message..." required></textarea>
+
+                <button type="submit" class="msg-send">Send</button>
+            </form>
+        {% endif %}
+    </main>
+
+    
+    <aside class="msg-details" aria-label="Details">
+        {% if active and not compose_new %}
+            <div class="msg-details-top">
+                <button type="button" class="msg-details-back" id="msg-details-back">
+                    <span class="material-symbols-outlined">arrow_back</span> Details
+                </button>
+                <button type="button" class="msg-outline-btn" id="msg-profile-btn">View profile</button>
+            </div>
+
+            <div class="msg-profile">
+                <span class="msg-avatar big">{{ active.username|slice:":1"|upper }}</span>
+                <h3>{{ active.get_full_name|default:active.username }}</h3>
+                <p>{{ active.role|title }}</p>
+            </div>
+
+            <div class="msg-details-search">
+                <input type="search" id="msg-conv-search" placeholder="Search in conversation" aria-label="Search in conversation">
+                <small id="msg-conv-count" hidden></small>
+            </div>
+
+            <details class="msg-section" open>
+                <summary>Shared files <span class="msg-badge">{{ shared_files|length }}</span></summary>
+                {% for m in shared_files %}
+                <a class="msg-file-row" href="{% url 'attachment' m.id %}">
+                    <span class="material-symbols-outlined">description</span>
+                    <span class="msg-file-name">{{ m.filename }}</span>
+                    <span class="material-symbols-outlined">download</span>
+                </a>
+                {% empty %}
+                <p class="msg-empty small">No files shared yet.</p>
+                {% endfor %}
+            </details>
+
+            <details class="msg-section">
+                <summary>Progress updates <span class="msg-badge">{{ progress_count }}</span></summary>
+                <a class="msg-section-link" href="{% url 'progress_updates' %}">Open progress updates</a>
+            </details>
+
+            <details class="msg-section">
+                <summary>Meetings <span class="msg-badge">{{ meeting_count }}</span></summary>
+                <a class="msg-section-link" href="{% url 'meetings' %}">Open meetings</a>
+            </details>
+        {% endif %}
+    </aside>
+</div>
+
+{% if active and not compose_new %}
+<dialog id="msg-profile" class="msg-dialog">
+    <span class="msg-avatar big">{{ active.username|slice:":1"|upper }}</span>
+    <h3>{{ active.get_full_name|default:active.username }}</h3>
+    <p>{{ active.role|title }}</p>
+    <dl>
+        <dt>Username</dt><dd>{{ active.username }}</dd>
+        <dt>Member since</dt><dd>{{ active.date_joined|date:"F Y" }}</dd>
+        <dt>Last seen</dt><dd>{% if active.is_online %}Online now{% elif active.last_seen %}{{ active.last_seen|timesince }} ago{% else %}Not yet{% endif %}</dd>
+    </dl>
+    <button type="button" class="msg-send" id="msg-profile-close">Close</button>
+</dialog>
+{% endif %}
+
+<script>
+(function () {
+    var app = document.querySelector('.msg-app');
+    function $(id) { return document.getElementById(id); }
+
+    
+    var stream = $('msg-stream');
+    if (stream) stream.scrollTop = stream.scrollHeight;
+
+    
+    var menus = document.querySelectorAll('.msg-menu');
+    function closeMenus() { menus.forEach(function (m) { m.hidden = true; }); }
+    document.querySelectorAll('[data-menu]').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var menu = $(btn.dataset.menu);
+            var open = menu.hidden;
+            closeMenus();
+            menu.hidden = !open;
+        });
+    });
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('.msg-menu-wrap')) closeMenus();
+    });
+
+    
+    var list = $('msg-list'), box = $('msg-filter'), toggle = $('msg-unread-toggle');
+    if (box) box.addEventListener('input', function () {
+        var q = box.value.toLowerCase();
+        list.querySelectorAll('li').forEach(function (li) {
+            li.hidden = li.textContent.toLowerCase().indexOf(q) === -1;
+        });
+    });
+    if (toggle) toggle.addEventListener('click', function () {
+        var on = list.classList.toggle('only-unread');
+        toggle.textContent = on ? 'Show all' : 'Show unread only';
+        closeMenus();
+    });
+
+    
+    var convSearch = $('msg-conv-search'), convCount = $('msg-conv-count');
+    if (convSearch) convSearch.addEventListener('input', function () {
+        var q = convSearch.value.toLowerCase().trim();
+        var hits = 0;
+        document.querySelectorAll('.msg-item').forEach(function (it) {
+            var match = !q || it.textContent.toLowerCase().indexOf(q) !== -1;
+            it.hidden = !match;
+            if (q && match) hits++;
+        });
+        document.querySelectorAll('.msg-day').forEach(function (d) { d.hidden = !!q; });
+        convCount.hidden = !q;
+        convCount.textContent = hits + (hits === 1 ? ' message found' : ' messages found');
+    });
+
+    var openSearch = $('msg-open-search');
+    if (openSearch) openSearch.addEventListener('click', function () {
+        closeMenus();
+        app.classList.add('show-details');   
+        convSearch.focus();
+    });
+
+    
+    var detailsBtn = $('msg-details-btn'), detailsBack = $('msg-details-back');
+    if (detailsBtn) detailsBtn.addEventListener('click', function () { app.classList.add('show-details'); });
+    if (detailsBack) detailsBack.addEventListener('click', function () { app.classList.remove('show-details'); });
+
+    
+    var dlg = $('msg-profile');
+    function openProfile() { closeMenus(); if (dlg) dlg.showModal(); }
+    if ($('msg-profile-btn')) $('msg-profile-btn').addEventListener('click', openProfile);
+    if ($('msg-profile-menu')) $('msg-profile-menu').addEventListener('click', openProfile);
+    if ($('msg-profile-close')) $('msg-profile-close').addEventListener('click', function () { dlg.close(); });
+
+    
+    var emojiBtn = $('msg-emoji-btn'), emojiBox = $('msg-emoji'), text = $('msg-text');
+    if (emojiBtn) {
+        ['😀','😊','😂','🙂','😉','😍','🙏','👍','👏','🎉','❤️','🙌','😢','😮','🤔','👋','📚','✏️','🏫','📅','✅','⭐','💡','🌟']
+            .forEach(function (em) {
+                var b = document.createElement('button');
+                b.type = 'button';
+                b.textContent = em;
+                b.addEventListener('click', function () {
+                    text.setRangeText(em, text.selectionStart, text.selectionEnd, 'end');
+                    text.focus();
+                });
+                emojiBox.appendChild(b);
+            });
+        emojiBtn.addEventListener('click', function (e) { e.stopPropagation(); emojiBox.hidden = !emojiBox.hidden; });
+        document.addEventListener('click', function (e) {
+            if (!e.target.closest('.msg-emoji')) emojiBox.hidden = true;
+        });
+    }
+
+    
+    var attachBtn = $('msg-attach-btn'), fileInput = $('msg-file'), chip = $('msg-file-chip');
+    if (attachBtn) {
+        attachBtn.addEventListener('click', function () { fileInput.click(); });
+        fileInput.addEventListener('change', function () {
+            var f = fileInput.files[0];
+            if (f && f.size > 5 * 1024 * 1024) {
+                alert('That file is larger than 5 MB.');
+                fileInput.value = '';
+                f = null;
+            }
+            chip.hidden = !f;
+            chip.textContent = f ? f.name + ' ×' : '';
+        });
+        chip.addEventListener('click', function () {
+            fileInput.value = '';
+            chip.hidden = true;
+        });
+    }
+})();
+</script>
 {% endblock %}
