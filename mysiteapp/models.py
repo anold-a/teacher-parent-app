@@ -1,7 +1,10 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser
+import os
+from datetime import timedelta
+from django.utils import timezone
 
-# User model corresponding to the 'users' table
+
 class User(AbstractUser):
     ROLE_CHOICES = [
         ('parent', 'Parent'),
@@ -13,6 +16,7 @@ class User(AbstractUser):
     role = models.CharField(max_length=7, choices=ROLE_CHOICES)
     created_at = models.DateTimeField(auto_now_add=True)
     parent_to = models.ForeignKey('self', on_delete=models.SET_NULL, null=True, blank=True)
+    last_seen = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         db_table = 'users'
@@ -20,24 +24,34 @@ class User(AbstractUser):
     def __str__(self):
         return self.username
 
+    @property
+    def is_online(self):
+        return bool(self.last_seen) and timezone.now() - self.last_seen < timedelta(minutes=5)
 
-# Message model corresponding to the 'messages' table
+
+
 class Message(models.Model):
     sender = models.ForeignKey(User, related_name='sent_messages', on_delete=models.CASCADE)
     receiver = models.ForeignKey(User, related_name='received_messages', on_delete=models.CASCADE)
     content = models.TextField()
     timestamp = models.DateTimeField(auto_now_add=True)
     reply_to = models.ForeignKey('self', null=True, blank=True, on_delete=models.CASCADE, related_name='replies')
+    is_read = models.BooleanField(default=False)
+    attachment = models.FileField(upload_to='message_files/', blank=True)
 
 
     class Meta:
-        db_table = 'messages'  # Reference to the existing table in MySQL
+        db_table = 'messages'  
 
     def __str__(self):
         return f"From {self.sender.username} to {self.receiver.username}"
 
+    @property
+    def filename(self):
+        return os.path.basename(self.attachment.name) if self.attachment else ''
 
-# Progress updates model corresponding to the 'progress_updates' table
+
+
 class ProgressUpdate(models.Model):
     student_name = models.CharField(max_length=100)
     update_text = models.TextField()
@@ -46,13 +60,13 @@ class ProgressUpdate(models.Model):
     timestamp = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        db_table = 'progress_updates'  # Reference to the existing table in MySQL
+        db_table = 'progress_updates'  
 
     def __str__(self):
         return f"Progress update for {self.student_name}"
 
 
-# Meeting model corresponding to the 'meetings' table
+
 class Meeting(models.Model):
     teacher = models.ForeignKey(User, related_name='teacher_meetings', on_delete=models.CASCADE)
     parent = models.ForeignKey(User, related_name='parent_meetings', on_delete=models.CASCADE)
@@ -61,7 +75,7 @@ class Meeting(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
-        db_table = 'meetings'  # Reference to the existing table in MySQL
+        db_table = 'meetings'  
 
     def __str__(self):
         return f"Meeting between {self.teacher.username} and {self.parent.username} on {self.meeting_date}"
@@ -69,7 +83,7 @@ class Meeting(models.Model):
 
 class UserProfile(models.Model):
     name = models.CharField(max_length=100)
-    phone_number = models.CharField(max_length=15)  # Adjust the length as needed
+    phone_number = models.CharField(max_length=15) 
 
     def __str__(self):
         return self.name
