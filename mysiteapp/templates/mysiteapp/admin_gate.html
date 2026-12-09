@@ -1,0 +1,23 @@
+{% extends 'mysiteapp/base.html' %}  
+{% block title %}Admin access{% endblock %}
+
+{% block content %}
+<section class="auth">
+  <div class="auth-card">
+    <div class="auth-main">
+      <h2>Admin access</h2>
+      <p>Enter the school admin phrase to register a parent or teacher.</p>
+
+      <form method="post" class="auth-form">
+        {% csrf_token %}
+        {% if error %}<div class="auth-alert" role="alert">{{ error }}</div>{% endif %}
+        <div class="auth-field">
+          <label for="id_phrase">Admin phrase</label>
+          <input type="password" id="id_phrase" name="phrase" autocomplete="off" required autofocus>
+        </div>
+        <button type="submit" class="auth-submit">Continue</button>
+      </form>
+    </div>
+  </div>
+</section>
+{% endblock %}

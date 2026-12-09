@@ -12,6 +12,7 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 
 from pathlib import Path
 import os
+from dotenv import load_dotenv
 
 
 from decouple import config
@@ -20,6 +21,7 @@ from decouple import config
 
 
 BASE_DIR = Path(__file__).resolve().parent.parent
+load_dotenv(BASE_DIR / '.env')
 
 AUTH_USER_MODEL = 'mysiteapp.User'
 
@@ -150,3 +152,7 @@ STATIC_URL = 'static/'
 
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+
+ADMIN_SIGNUP_PHRASE = os.environ.get('ADMIN_SIGNUP_PHRASE', '')
+

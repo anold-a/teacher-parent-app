@@ -15,4 +15,5 @@ urlpatterns = [
     path('messages/read-all/', views.mark_all_read, name='mark_all_read'),
     path('messages/<int:user_id>/', views.messages_view, name='messages_with'),
     path('files/<int:pk>/', views.attachment_view, name='attachment'),
+    path('register/verify/', views.admin_gate, name='admin_gate'),
 ]
