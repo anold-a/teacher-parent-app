@@ -16,6 +16,51 @@ from django.http import Http404, FileResponse
 from django.views.decorators.http import require_POST
 
 
+import hmac
+import time
+from functools import wraps
+from django.conf import settings
+from django.core.cache import cache
+
+GATE_SESSION_KEY = 'admin_phrase_ok_at'
+GATE_TTL = 30 * 60        
+MAX_ATTEMPTS = 5
+LOCKOUT = 15 * 60         
+
+
+def phrase_required(view):
+    @wraps(view)
+    def wrapper(request, *args, **kwargs):
+        ok_at = request.session.get(GATE_SESSION_KEY)
+        if not ok_at or time.time() - ok_at > GATE_TTL:
+            request.session.pop(GATE_SESSION_KEY, None)
+            return redirect('admin_gate')
+        return view(request, *args, **kwargs)
+    return wrapper
+
+
+def admin_gate(request):
+    ip = request.META.get('REMOTE_ADDR', 'unknown')
+    key = f'phrase_attempts:{ip}'
+    attempts = cache.get(key, 0)
+    error = None
+
+    if request.method == 'POST':
+        if attempts >= MAX_ATTEMPTS:
+            error = 'Too many attempts. Try again in 15 minutes.'
+        else:
+            entered = request.POST.get('phrase', '')
+            expected = settings.ADMIN_SIGNUP_PHRASE
+            if expected and hmac.compare_digest(entered.encode(), expected.encode()):
+                cache.delete(key)
+                request.session[GATE_SESSION_KEY] = time.time()
+                return redirect('register_user')
+            cache.set(key, attempts + 1, LOCKOUT)
+            error = 'Incorrect phrase.'
+
+    return render(request, 'mysiteapp/admin_gate.html', {'error': error})
+
+
 
 def get_greeting():
     current_time = datetime.now().hour
@@ -33,6 +78,7 @@ def is_staff_user(user):
 def is_parent(user):
     return user.role =='parent'
 
+@phrase_required
 def register_user(request):
     if request.method == 'POST':
         form = AdminUserCreationForm(request.POST)
