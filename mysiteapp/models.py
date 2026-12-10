@@ -4,7 +4,17 @@ import os
 from datetime import timedelta
 from django.utils import timezone
 
+class Classroom(models.Model):                      
+    level = models.CharField(max_length=30)         
+    stream = models.CharField(max_length=30)        
 
+    class Meta:
+        db_table = 'classrooms'
+        unique_together = ('level', 'stream')
+        ordering = ['level', 'stream']
+
+    def __str__(self):
+        return f'{self.level} {self.stream}'
 class User(AbstractUser):
     ROLE_CHOICES = [
         ('parent', 'Parent'),
@@ -17,6 +27,10 @@ class User(AbstractUser):
     created_at = models.DateTimeField(auto_now_add=True)
     parent_to = models.ForeignKey('self', on_delete=models.SET_NULL, null=True, blank=True)
     last_seen = models.DateTimeField(null=True, blank=True)
+    classroom = models.ForeignKey(                 
+        Classroom, null=True, blank=True,
+        on_delete=models.SET_NULL, related_name='teachers',
+    )
 
     class Meta:
         db_table = 'users'
@@ -28,7 +42,16 @@ class User(AbstractUser):
     def is_online(self):
         return bool(self.last_seen) and timezone.now() - self.last_seen < timedelta(minutes=5)
 
+class Student(models.Model):                        
+    name = models.CharField(max_length=100)
+    classroom = models.ForeignKey(Classroom, on_delete=models.PROTECT, related_name='students')
+    parent = models.ForeignKey(User, on_delete=models.CASCADE, related_name='children')
 
+    class Meta:
+        db_table = 'students'
+
+    def __str__(self):
+        return f'{self.name} ({self.classroom})'
 
 class Message(models.Model):
     sender = models.ForeignKey(User, related_name='sent_messages', on_delete=models.CASCADE)
