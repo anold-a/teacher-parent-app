@@ -84,7 +84,8 @@ def register_user(request):
         form = AdminUserCreationForm(request.POST)
         if form.is_valid():
             form.save()
-            return redirect('login')  
+            messages.success(request, 'Account created.')
+            return redirect('register_user')  
     else:
         form = AdminUserCreationForm()
     
